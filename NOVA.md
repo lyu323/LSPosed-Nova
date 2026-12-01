@@ -17,3 +17,7 @@
 
 构建环境（与官方 core.yml 对齐）：Gradle 8.5、AGP 8.2.1、JDK 17、compileSdk 34、
 build-tools 34.0.0、NDK 26.1.10909125、CMake 3.22.1、libxposed API 100。
+
+## 构建要点
+
+官方 `core.yml` 默认从 `libxposed/api`、`libxposed/service` 的 master 构建依赖，但这两个仓库的 master 现已升至 API 102，而 LSPosed 1.9.2 需要 `interface:100`。因此 `nova.yml` 把两个依赖仓库锁到 tag `100`。

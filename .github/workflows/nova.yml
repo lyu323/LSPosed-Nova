@@ -16,16 +16,19 @@ jobs:
           submodules: recursive
           fetch-depth: 0
 
-      # libxposed 原组织已停用，改用维护者镜像，路径与官方 CI 一致
-      - name: Checkout libxposed/api
+      # LSPosed 1.9.2 依赖 io.github.libxposed:interface:100 / api:100 / service:100。
+      # 两个仓库的 master 已升到 102，必须锁到 tag "100" 才能产出对应坐标。
+      - name: Checkout libxposed/api (v100)
         uses: actions/checkout@v4
         with:
-          repository: JingMatrix/libxposed-api
+          repository: libxposed/api
+          ref: '100'
           path: libxposed/api
-      - name: Checkout libxposed/service
+      - name: Checkout libxposed/service (v100)
         uses: actions/checkout@v4
         with:
-          repository: JingMatrix/libxposed-service
+          repository: libxposed/service
+          ref: '100'
           path: libxposed/service
 
       - name: Setup Java 17
