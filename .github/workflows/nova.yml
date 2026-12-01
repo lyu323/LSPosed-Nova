@@ -1,0 +1,171 @@
+name: Nova Build (APK + Framework Zip)
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-22.04
+    steps:
+      - name: Checkout source
+        uses: actions/checkout@v4
+        with:
+          submodules: recursive
+          fetch-depth: 0
+
+      # libxposed 原组织已停用，改用维护者镜像，路径与官方 CI 一致
+      - name: Checkout libxposed/api
+        uses: actions/checkout@v4
+        with:
+          repository: JingMatrix/libxposed-api
+          path: libxposed/api
+      - name: Checkout libxposed/service
+        uses: actions/checkout@v4
+        with:
+          repository: JingMatrix/libxposed-service
+          path: libxposed/service
+
+      - name: Setup Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Provision Android SDK (self-contained)
+        run: |
+          set -euxo pipefail
+          SDK="${ANDROID_HOME:-/usr/local/lib/android/sdk}"
+          if [ -x "$SDK/cmdline-tools/latest/bin/sdkmanager" ]; then
+            BIN="$SDK/cmdline-tools/latest/bin"
+          elif [ -x "$SDK/cmdline-tools/bin/sdkmanager" ]; then
+            BIN="$SDK/cmdline-tools/bin"
+          else
+            SDK="$HOME/android-sdk"
+            mkdir -p "$SDK/cmdline-tools"
+            OK=0
+            for U in \
+              https://dl.google.com/android/repository/commandlinetools-linux-11076708_latest.zip \
+              https://dl.google.com/android/repository/commandlinetools-linux-9477386_latest.zip ; do
+              if curl -fsSL --retry 2 -o /tmp/cmdtools.zip "$U"; then OK=1; break; fi
+            done
+            [ "$OK" = 1 ] || { echo "cannot download cmdline-tools" >&2; exit 1; }
+            unzip -q /tmp/cmdtools.zip -d "$SDK/cmdline-tools"
+            if [ -d "$SDK/cmdline-tools/cmdline-tools" ]; then
+              mv "$SDK/cmdline-tools/cmdline-tools" "$SDK/cmdline-tools/latest"
+            fi
+            BIN="$SDK/cmdline-tools/latest/bin"
+          fi
+          echo "ANDROID_HOME=$SDK" >> "$GITHUB_ENV"
+          echo "ANDROID_SDK_ROOT=$SDK" >> "$GITHUB_ENV"
+          echo "$BIN" >> "$GITHUB_PATH"
+          export PATH="$BIN:$PATH"
+          sdkmanager --version
+          yes | sdkmanager --licenses > /dev/null 2>&1 || true
+          sdkmanager --install "platforms;android-34" "build-tools;34.0.0" \
+                              "ndk;26.1.10909125" "cmake;3.22.1" "platform-tools"
+          ls -l "$SDK/platforms/android-34/android.jar"
+          ls -d "$SDK/ndk/26.1.10909125"
+          ls -d "$SDK/cmake/3.22.1"
+
+      - name: Fix buildscript repositories (BouncyCastle BOM)
+        run: |
+          mkdir -p ~/.gradle
+          cat > ~/.gradle/init.gradle <<'EOF'
+          gradle.beforeProject { p ->
+              p.buildscript.repositories {
+                  google()
+                  mavenCentral()
+              }
+          }
+          settingsEvaluated { s ->
+              s.pluginManagement.repositories {
+                  google()
+                  mavenCentral()
+              }
+          }
+          EOF
+          cat ~/.gradle/init.gradle
+
+      - name: Build libxposed dependencies
+        run: |
+          echo 'org.gradle.caching=true' >> ~/.gradle/gradle.properties
+          echo 'org.gradle.parallel=true' >> ~/.gradle/gradle.properties
+          echo 'org.gradle.jvmargs=-Xmx2048m -Dfile.encoding=UTF-8 -XX:+UseParallelGC' >> ~/.gradle/gradle.properties
+          (cd libxposed/api && ./gradlew publishToMavenLocal)
+          (cd libxposed/service && ./gradlew publishToMavenLocal)
+
+      - name: Build manager APK + full Zygisk zip
+        run: |
+          set -o pipefail
+          ./gradlew :app:assembleRelease zipAll --stacktrace 2>&1 | tee build.log
+
+      - name: Collect artifacts
+        run: |
+          mkdir -p out
+          ZIP=$(ls magisk-loader/release/LSPosed-v*-zygisk-release.zip | head -n 1)
+          cp "$ZIP" out/LSP-Nova-Framework.zip
+          APK=$(find app/build/outputs/apk -name '*.apk' | head -n 1)
+          if [ -z "$APK" ]; then
+            unzip -p out/LSP-Nova-Framework.zip manager.apk > out/LSP-Nova-Manager.apk
+          else
+            cp "$APK" out/LSP-Nova-Manager.apk
+          fi
+          ls -lh out/
+          unzip -l out/LSP-Nova-Framework.zip | head -n 25
+
+      - name: Upload artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: LSP-Nova
+          path: out/*
+          if-no-files-found: error
+
+      - name: Publish to latest Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          TAG="v2.0.0-nova"
+          gh release view "$TAG" >/dev/null 2>&1 && gh release delete "$TAG" --yes || true
+          gh release create "$TAG" \
+            --latest \
+            --title "LSP Nova · 官方源码定制版 v2.0.0" \
+            --notes-file RELEASE_NOTES.md \
+            out/LSP-Nova-Manager.apk out/LSP-Nova-Framework.zip
+          echo "APK: https://github.com/${{ github.repository }}/releases/latest/download/LSP-Nova-Manager.apk"
+          echo "ZIP: https://github.com/${{ github.repository }}/releases/latest/download/LSP-Nova-Framework.zip"
+
+      - name: Mirror files to downloads branch
+        run: |
+          cp out/LSP-Nova-Manager.apk /tmp/LSP-Nova-Manager.apk
+          cp out/LSP-Nova-Framework.zip /tmp/LSP-Nova-Framework.zip
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git checkout --orphan downloads-tmp
+          git rm -rf . >/dev/null 2>&1 || true
+          mkdir -p files
+          cp /tmp/LSP-Nova-Manager.apk files/LSP-Nova-Manager.apk
+          cp /tmp/LSP-Nova-Framework.zip files/LSP-Nova-Framework.zip
+          git add files/
+          git commit -m "assets: mirror APK + framework zip [skip ci]"
+          git push -f origin downloads-tmp:downloads
+
+      - name: Publish diagnostics on failure
+        if: failure()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          [ -f build.log ] || echo "(no build log captured)" > build.log
+          cp build.log /tmp/ci-build.log
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git checkout -B ci-logs
+          cp /tmp/ci-build.log ci-build.log
+          git add -f ci-build.log
+          git commit -m "ci: build diagnostics" || true
+          git push -f origin ci-logs || true
