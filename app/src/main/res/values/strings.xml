@@ -267,4 +267,37 @@
 
 只装 APK 不刷框架会显示「未激活」，这是正常的。术语看不懂就按这个顺序做，一步都别跳。</string>
     <string name="nova_diag_copied">诊断信息已复制</string>
+
+    <!-- LSP Nova v2.1.0 additions -->
+    <string name="nova_env_title">Environment check</string>
+    <string name="nova_env_summary">Read-only device info. No root permission requested.</string>
+    <string name="nova_env_label_system">System</string>
+    <string name="nova_env_label_abi">ABI</string>
+    <string name="nova_env_label_framework">Framework</string>
+    <string name="nova_env_label_advice">Recommended</string>
+    <string name="nova_env_system_value">Android %1$s (API %2$d)</string>
+    <string name="nova_env_abi_value">%1$s</string>
+    <string name="nova_env_framework_on">Connected · activated</string>
+    <string name="nova_env_framework_off">Not connected · flash the zip and reboot</string>
+    <string name="nova_env_advice_classic">Classic line · flash LSP-Nova-Framework.zip (8.1~14)</string>
+    <string name="nova_env_advice_pro">Android 15+ · use LSP Nova Pro + its Pro framework zip</string>
+    <string name="nova_twin_title">Two managers, zero conflict</string>
+    <string name="nova_twin_summary">Classic (com.lyu323.lspnova.manager) and Pro (com.lyu323.lightclean.manager) have different package names, data folders and framework module ids. Both can stay installed and open at the same time.</string>
+    <string name="nova_btn_help">Help &amp; FAQ</string>
+    <string name="nova_btn_pro">Get Pro (15-17)</string>
+    <string name="nova_help_title">LSP Nova · Help</string>
+    <string name="nova_help_body">Q  Why did I get “a higher version is already installed”?
+A  The old build shared a package name with another manager. v2.1.0 uses a brand-new package name and a high version code, so it installs as a separate app.
+
+Q  Can I keep the original manager?
+A  Yes. Different package names mean different apps and different data folders. Neither overwrites the other.
+
+Q  Can both be activated?
+A  Yes. The Classic zip uses module id zygisk_lsposed, the Pro zip uses zygisk_vector. Both can be flashed and enabled. Running both injects zygote twice, so enable only the framework matching your Android version and keep the other disabled; both manager apps still open.
+
+Q  Android 7?
+A  The manager UI installs and opens on Android 7 (API 24), but no LSPosed/Vector framework supports Android 7. The framework still needs Android 8.1+.
+
+Q  Android 15 / 16 / 17?
+A  Use LSP Nova Pro. The official LSPosed source stopped at Android 14 in Jan 2024 and cannot be patched to 15+ without replacing the whole ART hooking core.</string>
 </resources>

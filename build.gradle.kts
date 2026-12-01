@@ -63,9 +63,12 @@ val latestTag = repo?.latestTag?.removePrefix("v") ?: "1.0"
 val injectedPackageName by extra("com.android.shell")
 val injectedPackageUid by extra(2000)
 
-val defaultManagerPackageName by extra("org.lsposed.manager")
-val verCode by extra(commitCount)
-val verName by extra(latestTag)
+// 独立包名：与官方 org.lsposed.manager、旧版 LSP Nova、Pro 版三者互不相同，
+// 彻底绕开「已安装更高版本」与签名冲突，可同时安装、各自激活。
+val defaultManagerPackageName by extra("com.lyu323.lspnova.manager")
+// 固定高位版本号：不再依赖 git commit 数，避免被系统判为「降级」而拒绝安装。
+val verCode by extra(17000)
+val verName by extra("2.1.0")
 val androidTargetSdkVersion by extra(34)
 val androidMinSdkVersion by extra(27)
 val androidBuildToolsVersion by extra("34.0.0")

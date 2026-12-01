@@ -134,15 +134,31 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          TAG="v2.0.0-nova"
+          TAG="v2.1.0-nova"
           gh release view "$TAG" >/dev/null 2>&1 && gh release delete "$TAG" --yes || true
           gh release create "$TAG" \
             --latest \
-            --title "LSP Nova · 官方源码定制版 v2.0.0" \
+            --title "LSP Nova v2.1.0 · 双版本共存版" \
             --notes-file RELEASE_NOTES.md \
             out/LSP-Nova-Manager.apk out/LSP-Nova-Framework.zip
           echo "APK: https://github.com/${{ github.repository }}/releases/latest/download/LSP-Nova-Manager.apk"
           echo "ZIP: https://github.com/${{ github.repository }}/releases/latest/download/LSP-Nova-Framework.zip"
+
+      - name: Attach Pro (Android 15-17) assets
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p pro
+          gh release download v3.0.1 --repo lyu323/LSP-Nova-Manager -D pro || true
+          if [ -f pro/LSP-Nova-Manager.apk ]; then
+            cp pro/LSP-Nova-Manager.apk pro/LSP-Nova-Pro-Manager.apk
+            gh release upload v2.1.0-nova pro/LSP-Nova-Pro-Manager.apk --clobber || true
+          fi
+          if [ -f pro/LSP-Nova-Framework.zip ]; then
+            cp pro/LSP-Nova-Framework.zip pro/LSP-Nova-Pro-Framework.zip
+            gh release upload v2.1.0-nova pro/LSP-Nova-Pro-Framework.zip --clobber || true
+          fi
+          echo "Pro assets attached (if available upstream)"
 
       - name: Mirror files to downloads branch
         run: |

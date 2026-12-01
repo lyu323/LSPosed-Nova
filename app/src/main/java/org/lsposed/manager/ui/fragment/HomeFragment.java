@@ -113,6 +113,11 @@ public class HomeFragment extends BaseFragment implements MenuProvider {
         binding.novaBtnRepo.setOnClickListener(v -> NavUtil.startURL(requireActivity(), "https://modules.lsposed.org/"));
         binding.novaBtnUpdate.setOnClickListener(v -> NavUtil.startURL(requireActivity(), "https://github.com/lyu323/LSPosed-Nova/releases/latest"));
 
+        // LSP Nova v2.1.0: environment panel + coexistence / help
+        fillNovaEnvironment();
+        binding.novaBtnHelp.setOnClickListener(v -> showNovaHelp());
+        binding.novaBtnPro.setOnClickListener(v -> NavUtil.startURL(requireActivity(), "https://github.com/lyu323/LSPosed-Nova/releases/latest"));
+
         return binding.getRoot();
     }
 
@@ -132,16 +137,48 @@ public class HomeFragment extends BaseFragment implements MenuProvider {
         var cm = (android.content.ClipboardManager) requireContext()
                 .getSystemService(android.content.Context.CLIPBOARD_SERVICE);
         if (cm != null) {
-            var text = getString(R.string.app_name) + " diagnostics\n"
+            var abi = Build.SUPPORTED_ABIS.length > 0 ? Build.SUPPORTED_ABIS[0] : "unknown";
+            var text = getString(R.string.app_name) + " v2.1.0 diagnostics\n"
+                    + "Package: com.lyu323.lspnova.manager (versionCode 17000)\n"
                     + "Android " + Build.VERSION.RELEASE + " (API " + Build.VERSION.SDK_INT + ")\n"
+                    + "ABI " + abi + "\n"
                     + "Device " + Build.MANUFACTURER + " " + Build.MODEL + "\n"
                     + "Framework connected: " + ConfigManager.isBinderAlive() + "\n"
+                    + (Build.VERSION.SDK_INT >= 35
+                        ? "Recommendation: LSP Nova Pro (Android 15-17)\n"
+                        : "Recommendation: LSP Nova Classic (Android 8.1-14)\n")
+                    + "Coexists with: org.lsposed.manager / com.lyu323.lightclean.manager\n"
                     + "Source: LSPosed/LSPosed @ df74d83eb03a\n"
                     + "Build: https://github.com/lyu323/LSPosed-Nova";
             cm.setPrimaryClip(android.content.ClipData.newPlainText("LSP Nova", text));
         }
         android.widget.Toast.makeText(requireContext(), R.string.nova_diag_copied,
                 android.widget.Toast.LENGTH_SHORT).show();
+    }
+
+    /** LSP Nova v2.1.0: read-only environment panel, no root / no permissions. */
+    private void fillNovaEnvironment() {
+        int api = Build.VERSION.SDK_INT;
+        String abi = Build.SUPPORTED_ABIS.length > 0 ? Build.SUPPORTED_ABIS[0] : "unknown";
+        binding.novaEnvSystem.setText(getString(R.string.nova_env_system_value,
+                Build.VERSION.RELEASE, api));
+        binding.novaEnvAbi.setText(getString(R.string.nova_env_abi_value, abi));
+        binding.novaEnvFramework.setText(getString(ConfigManager.isBinderAlive()
+                ? R.string.nova_env_framework_on : R.string.nova_env_framework_off));
+        binding.novaEnvAdvice.setText(getString(api >= 35
+                ? R.string.nova_env_advice_pro : R.string.nova_env_advice_classic));
+    }
+
+    /** LSP Nova v2.1.0: FAQ covering install conflicts, coexistence and version limits. */
+    private void showNovaHelp() {
+        new com.google.android.material.dialog.MaterialAlertDialogBuilder(requireContext())
+                .setTitle(R.string.nova_help_title)
+                .setMessage(R.string.nova_help_body)
+                .setPositiveButton(android.R.string.ok, null)
+                .setNeutralButton(R.string.nova_btn_pro,
+                        (dialog, which) -> NavUtil.startURL(requireActivity(),
+                                "https://github.com/lyu323/LSPosed-Nova/releases/latest"))
+                .show();
     }
 
     private void updateStates(Activity activity, boolean binderAlive, boolean needUpdate) {

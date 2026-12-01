@@ -45,6 +45,8 @@ android {
 
     defaultConfig {
         applicationId = defaultManagerPackageName
+        // 管理器 UI 可装到 Android 7（API 24）；框架 native 仍保持 27（8.1）。
+        minSdk = 24
         buildConfigField("long", "BUILD_TIME", Instant.now().epochSecond.toString())
     }
 
@@ -76,7 +78,9 @@ android {
             }
         }
     }
-    namespace = defaultManagerPackageName
+    // 固定 namespace：R / BuildConfig / databinding 仍生成在 org.lsposed.manager 下，
+    // 219 个 Java 文件无需改一行 import；只有最终 APK 的 applicationId 变了。
+    namespace = "org.lsposed.manager"
 }
 
 autoResConfig {
