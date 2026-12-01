@@ -25,11 +25,20 @@ Pro 版同时安装，互不覆盖。
 
 直链前缀：https://github.com/lyu323/LSPosed-Nova/releases/latest/download/
 
-### 互不干扰
+### 互不干扰（准确说明）
 
-三个包名不同，数据目录与桌面图标独立，原来的管理器不用卸载。两个框架模块 id 不同，
-可分别刷入启用，两个管理器各连各的 daemon、都能显示已激活。
-⚠️ 同时启用会双注入 zygote，建议按系统版本只启用匹配的那一个，另一个禁用后重启。
+三个包名不同，两个管理器 App 可同时安装打开、数据独立，原来的管理器不用卸载。
+⚠️ 但两个框架**不能同时激活**：Vector 与 LSPosed 共用 `/data/adb/lspd`，
+只有一个 daemon 能注册服务，只有配对的管理器会显示「已激活」。
+
+### 刷了 zip 仍显示「未激活」——已修
+
+根因：官方闭源 LSPosed 2.2.x 的模块 id 不是 `zygisk_lsposed`，躲过了旧脚本的冲突检测，
+两个框架同时启用抢同一个 `/data/adb/lspd`，Vector daemon 起不来。
+修复版 `customize.sh` 改为按 `module.prop` 全量扫描并禁用所有 LSPosed 系模块（不误伤 Zygisk Next）。
+
+**立刻修**：Root 管理器里禁用官方 `LSPosed 2.2.2 (7954)`，保留 `Vector` + `Zygisk Next`，**重启**。
+刷修复版 zip 会自动完成第 1 步。切换回官方：禁用 Vector、启用 LSPosed、重启。
 
 ### 4 步上手
 
