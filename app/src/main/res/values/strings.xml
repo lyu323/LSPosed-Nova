@@ -296,7 +296,7 @@ Q  Can both be activated?
 A  Yes. The Classic zip uses module id zygisk_lsposed, the Pro zip uses zygisk_vector. Both can be flashed and enabled. Running both injects zygote twice, so enable only the framework matching your Android version and keep the other disabled; both manager apps still open.
 
 Q  Android 7?
-A  The manager UI installs and opens on Android 7 (API 24), but no LSPosed/Vector framework supports Android 7. The framework still needs Android 8.1+.
+A  Not supported. The manager depends on minSdk 27 libraries (AIDL services) and java.nio.file (API 26+); lowering minSdk produces an APK that installs but crashes on open. Both LSPosed and Vector frameworks start at Android 8.1. For Android 7 use the legacy EdXposed / Riru line instead.
 
 Q  Android 15 / 16 / 17?
 A  Use LSP Nova Pro. The official LSPosed source stopped at Android 14 in Jan 2024 and cannot be patched to 15+ without replacing the whole ART hooking core.</string>

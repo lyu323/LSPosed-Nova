@@ -16,7 +16,7 @@ v2.1.0 的修复：
 | versionCode | ~4203（动态） | **17000**（固定高位） |
 | versionName | 1.9.2 | 2.1.0 |
 | namespace | 跟包名走 | 固定 `org.lsposed.manager`（R 类零改动） |
-| minSdk | 27 | **24**（管理器可装 Android 7） |
+| minSdk | 27 | 27（保持，见下方版本边界说明） |
 
 包名一换，系统就当它是**全新的独立应用**安装，不会再和任何已装管理器比较版本，也不会覆盖谁。
 
@@ -60,9 +60,15 @@ Release 页：https://github.com/lyu323/LSPosed-Nova/releases/latest
 
 | 系统 | 管理器 | 框架能否激活 |
 | :-- | :-- | :-- |
-| Android 7（API 24/25） | ✅ 可装可开 | ❌ 框架不支持，LSPosed/Vector 都从 8.1 起 |
+| Android 7（API 24/25） | ❌ 不支持 | ❌ 不支持 |
 | Android 8.1 ~ 14 | ✅ 经典版 / Pro 都可 | ✅ 经典版 zip |
 | Android 15 / 16 / 17 | ✅ Pro 版 | ✅ Pro zip（Vector 支持到 17） |
+
+**Android 7 为什么没做**：app 依赖的 `:services:manager-service` 声明 `minSdk 27`，
+manifest merger 直接拒绝降版本；且 `HomeFragment` 等使用 `java.nio.file`（API 26+）。
+用 `tools:overrideLibrary` 强行压到 24 能装，但打开首页就会因缺类崩溃——那是假适配，
+所以保留官方的 8.1 下限。LSPosed 与 Vector 的 ART 注入核心本身也不支持 Android 7，
+7.0/7.1 请改用 EdXposed / Riru 老方案。
 
 官方 LSPosed 源码 2024-01-07 停更，ART 注入核心最高只到 Android 14，**不换整套核心没法上 15+**，
 所以 15/16/17 由 Pro 线（JingMatrix/Vector 最新源码）覆盖，不是把经典版硬改个数字假装支持。

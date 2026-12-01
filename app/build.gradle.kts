@@ -45,8 +45,8 @@ android {
 
     defaultConfig {
         applicationId = defaultManagerPackageName
-        // 管理器 UI 可装到 Android 7（API 24）；框架 native 仍保持 27（8.1）。
-        minSdk = 24
+        // 保持 27（Android 8.1）：app 依赖的 :services:manager-service 声明 minSdk 27，
+        // 且 HomeFragment 等使用 java.nio.file（API 26+），强行降到 24 会装得上但打开即崩。
         buildConfigField("long", "BUILD_TIME", Instant.now().epochSecond.toString())
     }
 

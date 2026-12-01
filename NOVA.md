@@ -5,7 +5,7 @@
 | 文件 | 改动 |
 | :-- | :-- |
 | `build.gradle.kts` | `defaultManagerPackageName` → `com.lyu323.lspnova.manager`；`verCode` 固定 17000；`verName` → 2.1.0 |
-| `app/build.gradle.kts` | `applicationId` 跟随新包名；`minSdk` → 24（仅管理器）；`namespace` 固定 `org.lsposed.manager` |
+| `app/build.gradle.kts` | `applicationId` 跟随新包名；`minSdk` 保持 27；`namespace` 固定 `org.lsposed.manager` |
 | `app/src/main/res/values/strings*`、`values-zh-rCN/strings.xml` | 新增新手向导 + 环境体检 + 双版本 + 帮助中心文案（中英分开） |
 | `app/src/main/res/layout/fragment_home.xml` | 首页新增 3 张卡：新手向导、环境体检、双版本说明，共 6 个快捷按钮 |
 | `app/src/main/java/.../HomeFragment.java` | 绑定 6 按钮；新增 4 步引导弹窗、环境体检填充、帮助中心弹窗、增强诊断复制 |
@@ -35,5 +35,6 @@ master 与 tag `100` 都是后来重构过的 102 风格（`XposedInterface` 泛
 
 ### 版本边界
 
-官方源码停更于 2024-01-07，框架支持 Android 8.1~14。管理器 minSdk 降到 24 只是让 UI 能在
-Android 7 安装打开，框架本身不支持 7。Android 15/16/17 由 Pro 线（JingMatrix/Vector）覆盖。
+官方源码停更于 2024-01-07，框架支持 Android 8.1~14。minSdk 保持 27：app 依赖
+`:services:manager-service`（minSdk 27），源码使用 `java.nio.file`（API 26+），降到 24 会
+装得上但打开即崩，因此不做假适配。Android 15/16/17 由 Pro 线（JingMatrix/Vector）覆盖。

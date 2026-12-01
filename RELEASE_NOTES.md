@@ -13,7 +13,6 @@ Pro 版同时安装，互不覆盖。
 
 首页环境体检卡（系统 / ABI / 框架状态 / 版本线建议）、帮助中心 FAQ、双版本说明卡、
 一键诊断增强（含包名、versionCode、API、ABI）、6 个快捷按钮、品牌紫主题。
-管理器 minSdk 降到 24（Android 7 可装可开）。
 
 ### 四个产物
 
@@ -41,6 +40,6 @@ Pro 版同时安装，互不覆盖。
 
 ### 注意
 
-官方源码停更于 2024-01-07，经典版框架最高 Android 14；Android 7 只有管理器 UI 能装，框架不支持；
-15/16/17 请用 Pro 版。管理器为 debug 签名，两个 zip 内的 manager.apk 与对应 APK 签名一致。
+官方源码停更于 2024-01-07，经典版框架最高 Android 14；最低 Android 8.1（依赖 minSdk 27 服务库与 java.nio.file，
+不做「装得上但一开就崩」的假适配）；Android 7 请用 EdXposed / Riru 老方案，15/16/17 请用 Pro 版。管理器为 debug 签名，两个 zip 内的 manager.apk 与对应 APK 签名一致。
 GPL-3.0，与 LSPosed 官方无关联。

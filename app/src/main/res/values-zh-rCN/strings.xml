@@ -283,7 +283,7 @@
 答  能。经典版框架模块 id 是 zygisk_lsposed，Pro 版是 zygisk_vector，可分别刷入并启用。但同时启用会让 zygote 被注入两次，建议按系统版本只启用匹配的那一个，另一个在 Root 管理器里禁用即可；两个管理器 App 都照常能打开。
 
 问  Android 7 能用吗？
-答  管理器界面可以在 Android 7（API 24）安装并打开，但 LSPosed / Vector 框架本身都不支持 Android 7，框架仍需 8.1 以上。
+答  不支持。管理器依赖 minSdk 27 的 AIDL 服务库，代码里也用了 java.nio.file（API 26+），强行降 minSdk 会「装得上、一开就崩」。LSPosed 与 Vector 框架本身也都从 Android 8.1 起步。Android 7 请改用老方案 EdXposed / Riru。
 
 问  Android 15 / 16 / 17 呢？
 答  请用 LSP Nova Pro。官方 LSPosed 源码停在 2024-01，最高只到 Android 14，不换掉整套 ART 注入核心没法上 15+。</string>
