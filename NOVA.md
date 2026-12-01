@@ -20,4 +20,6 @@ build-tools 34.0.0、NDK 26.1.10909125、CMake 3.22.1、libxposed API 100。
 
 ## 构建要点
 
-官方 `core.yml` 默认从 `libxposed/api`、`libxposed/service` 的 master 构建依赖，但这两个仓库的 master 现已升至 API 102，而 LSPosed 1.9.2 需要 `interface:100`。因此 `nova.yml` 把两个依赖仓库锁到 tag `100`。
+官方 `core.yml` 默认从 `libxposed/api`、`libxposed/service` 的 master 构建依赖，但这两个仓库的 master 现已升至 API 102，而 LSPosed 1.9.2 需要 `interface:100`。tag `100` 与 master 都是后来重构过的 102 风格，因此 `nova.yml` 把两个依赖仓库锁到
+2023-10-09 的历史提交（`libxposed/api@a42f85d`、`libxposed/service@4351a73`），
+这才是 LSPosed 1.9.2 core 代码实际编译所依据的 API 100 快照。

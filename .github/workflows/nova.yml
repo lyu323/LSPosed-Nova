@@ -16,19 +16,20 @@ jobs:
           submodules: recursive
           fetch-depth: 0
 
-      # LSPosed 1.9.2 依赖 io.github.libxposed:interface:100 / api:100 / service:100。
-      # 两个仓库的 master 已升到 102，必须锁到 tag "100" 才能产出对应坐标。
-      - name: Checkout libxposed/api (v100)
+      # LSPosed 1.9.2 的 core 代码基于 libxposed API 100 的 2023-10 快照编写：
+      # tag "100" 与 master 都是后来重构过的 102 风格（XposedInterface 泛型数量不同），
+      # 只有这两个 2023-10-09 的提交含 io.github.libxposed.api.annotations 且发布 :100 坐标。
+      - name: Checkout libxposed/api (2023-10 snapshot)
         uses: actions/checkout@v4
         with:
           repository: libxposed/api
-          ref: '100'
+          ref: a42f85d06eac3373d266a534ab3b31a584b30774
           path: libxposed/api
-      - name: Checkout libxposed/service (v100)
+      - name: Checkout libxposed/service (2023-10 snapshot)
         uses: actions/checkout@v4
         with:
           repository: libxposed/service
-          ref: '100'
+          ref: 4351a735755c86c031a977a62e52005b23048c4d
           path: libxposed/service
 
       - name: Setup Java 17
